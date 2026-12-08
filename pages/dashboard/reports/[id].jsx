@@ -371,10 +371,11 @@ export default function StudentReportEditorPage() {
                 {hydrated && (
                     <div className="bg-white dark:bg-gray-800 border border-[#E4E9EE] dark:border-gray-700/60 shadow-soft-sm dark:shadow-none rounded-[24px] overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table className="min-w-[760px] w-full text-sm">
+                            <table className="min-w-[680px] md:min-w-[760px] w-full text-sm">
                                 <thead className="bg-gray-50 dark:bg-gray-900/40 text-left text-kanri-third dark:text-gray-400">
                                     <tr>
-                                        <th className="px-5 py-3 font-medium">{intl.formatMessage({ id: 'reportDay' })}</th>
+                                        {/* Mobilda jadval gorizontal scroll bo'ladi: sana ustuni ko'rinib tursin. */}
+                                        <th className="sticky left-0 z-10 bg-gray-50 dark:bg-gray-900 px-3 sm:px-5 py-3 font-medium">{intl.formatMessage({ id: 'reportDay' })}</th>
                                         {isOutput ? (
                                             <>
                                                 <th className="px-4 py-3 font-medium">{intl.formatMessage({ id: 'reportWorkMinutes' })}</th>
@@ -411,7 +412,7 @@ export default function StudentReportEditorPage() {
                                                 key={day.work_date}
                                                 className={`border-t border-[#E4E9EE] dark:border-gray-700/60 ${missing ? 'bg-red-50 dark:bg-red-950/30' : ''}`}
                                             >
-                                                <td className={`px-5 py-3.5 align-top font-medium ${quiet}`}>
+                                                <td className={`sticky left-0 z-10 px-3 sm:px-5 py-3.5 align-top font-medium ${missing ? 'bg-red-50 dark:bg-[#2a1a1e]' : 'bg-white dark:bg-gray-800'} ${quiet}`}>
                                                     <span className="block whitespace-nowrap">
                                                         {date.toLocaleDateString(locale, { month: 'numeric', day: 'numeric', weekday: 'short' })}
                                                     </span>
@@ -531,7 +532,7 @@ export default function StudentReportEditorPage() {
                                                         disabled={!editable || day.is_day_off}
                                                         placeholder={intl.formatMessage({ id: 'reportMemoPlaceholder' })}
                                                         onChange={(event) => updateDay(day.work_date, { description: event.target.value })}
-                                                        className={`w-full min-w-[18rem] resize-y rounded-xl border bg-white px-3 py-2.5 text-sm leading-6 text-[#122B31] dark:bg-gray-900 dark:text-white placeholder:text-[#8897AD] disabled:opacity-60 ${
+                                                        className={`w-full min-w-[14rem] md:min-w-[18rem] resize-y rounded-xl border bg-white px-3 py-2.5 text-sm leading-6 text-[#122B31] dark:bg-gray-900 dark:text-white placeholder:text-[#8897AD] disabled:opacity-60 ${
                                                             fieldErrors[`${day.work_date}|description`]
                                                                 ? 'border-red-500'
                                                                 : 'border-[#E4E9EE] dark:border-gray-700'
@@ -629,7 +630,7 @@ export default function StudentReportEditorPage() {
                 />
 
                 {hydrated && editable && (
-                    <div className="sticky bottom-4 flex justify-end gap-2 p-4 bg-white/95 dark:bg-gray-800/95 border border-[#E4E9EE] dark:border-gray-700/60 rounded-[24px] shadow-soft-sm">
+                    <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] flex justify-end gap-2 p-3 sm:p-4 bg-white/95 dark:bg-gray-800/95 border border-[#E4E9EE] dark:border-gray-700/60 rounded-[24px] shadow-soft-sm">
                         <button
                             type="button"
                             onClick={save}

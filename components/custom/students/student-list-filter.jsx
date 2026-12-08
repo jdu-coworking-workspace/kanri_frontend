@@ -70,10 +70,11 @@ export default function StudentListFilter({ onOpenCreate, onOpenBulk, readOnly =
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={handleSearch}
-                    placeholder={intl.formatMessage({ id: '氏名・フリガナ・学籍番号' })} 
+                    placeholder={intl.formatMessage({ id: '氏名・フリガナ・学籍番号' })}
+                    containerClassName="w-full sm:flex-1 sm:max-w-md"
                 />
                 {!readOnly && (
-                <div className="flex sm:justify-start justify-end gap-2">
+                <div className="flex flex-wrap sm:justify-start justify-end gap-2 shrink-0">
                     <Button
                         variant="secondary"
                         onClick={onOpenBulk}

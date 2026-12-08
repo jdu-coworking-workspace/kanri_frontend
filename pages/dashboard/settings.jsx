@@ -16,7 +16,10 @@ import { USER_ROLES, isAdminRole, normalizeRole } from '@/utils/roles';
 
 function RoleSelectDropdown({ value, onChange, disabled, intl }) {
     const [isOpen, setIsOpen] = useState(false);
+    // Menyu jadvalning overflow konteyneri ichida kesilmasligi uchun `fixed` pozitsiyada chiziladi.
+    const [menuPosition, setMenuPosition] = useState(null);
     const dropdownRef = useRef(null);
+    const buttonRef = useRef(null);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -27,6 +30,35 @@ function RoleSelectDropdown({ value, onChange, disabled, intl }) {
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
+
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const close = () => setIsOpen(false);
+        window.addEventListener('scroll', close, true);
+        window.addEventListener('resize', close);
+        return () => {
+            window.removeEventListener('scroll', close, true);
+            window.removeEventListener('resize', close);
+        };
+    }, [isOpen]);
+
+    const toggleMenu = () => {
+        if (isOpen) {
+            setIsOpen(false);
+            return;
+        }
+        const rect = buttonRef.current?.getBoundingClientRect();
+        if (rect) {
+            const menuWidth = 176; // w-44
+            const menuHeight = 96;
+            const left = Math.max(8, Math.min(rect.left, window.innerWidth - menuWidth - 8));
+            const openUp = rect.bottom + menuHeight + 8 > window.innerHeight;
+            setMenuPosition(openUp
+                ? { left, bottom: window.innerHeight - rect.top + 6 }
+                : { left, top: rect.bottom + 6 });
+        }
+        setIsOpen(true);
+    };
 
     const roleConfigs = {
         [USER_ROLES.STAFF]: {
@@ -47,22 +79,25 @@ function RoleSelectDropdown({ value, onChange, disabled, intl }) {
     return (
         <div className="relative inline-block text-left" ref={dropdownRef}>
             <button
+                ref={buttonRef}
                 type="button"
                 disabled={disabled}
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={toggleMenu}
                 className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-bold transition-all duration-200 shadow-sm ${currentConfig.badgeClass} ${
                     disabled ? 'opacity-80 cursor-default hover:bg-transparent' : 'cursor-pointer active:scale-[0.98]'
                 }`}
             >
                 <span className={`w-2 h-2 rounded-full ${currentConfig.dotClass}`} />
-                <span>{currentConfig.label}</span>
+                <span className="whitespace-nowrap">{currentConfig.label}</span>
                 {!disabled && (
                     <ChevronDown className={`w-3.5 h-3.5 opacity-70 transition-transform duration-200 ${isOpen ? 'rotate-180' : 'rotate-0'}`} />
                 )}
             </button>
 
             {isOpen && !disabled && (
-                <div className="absolute left-0 mt-1.5 w-44 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/80 rounded-2xl shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+                <div
+                    style={menuPosition || undefined}
+                    className="fixed w-44 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/80 rounded-2xl shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
                     {Object.entries(roleConfigs).map(([roleKey, cfg]) => {
                         const isSelected = roleKey === currentRole;
                         return (
@@ -206,7 +241,7 @@ export default function SettingsPage({ info }) {
                                 <div className="p-8 text-center text-red-500">{intl.formatMessage({ id: 'エラーが発生しました' })}</div>
                             ) : users.length > 0 ? (
                                 <div className="overflow-x-auto w-full">
-                                    <table className="w-full text-left border-collapse">
+                                    <table className="w-full min-w-[760px] text-left border-collapse">
                                         <thead>
                                             <tr className="border-b border-[#E4E9EE] dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/20 text-[#8897AD] dark:text-gray-400 text-xs font-semibold uppercase tracking-wider">
                                                 <th className="px-6 py-4">{intl.formatMessage({ id: 'スタッフ氏名' })}</th>
@@ -222,18 +257,21 @@ export default function SettingsPage({ info }) {
                                                 const isSelf = user.id === currentUser?.id;
                                                 return (
                                                     <tr key={user.id} className="hover:bg-gray-50/30 dark:hover:bg-gray-700/10 text-sm transition-colors text-gray-700 dark:text-gray-200">
-                                                        <td className="px-6 py-4 font-semibold flex items-center gap-2">
-                                                            <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300">
-                                                                 <User className="w-4 h-4" />
+                                                        <td className="px-6 py-4 font-semibold">
+                                                            {/* td ga flex berilmaydi (jadval katakchasi buziladi): ichki div. */}
+                                                            <div className="flex items-center gap-2">
+                                                                <div className="w-8 h-8 shrink-0 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300">
+                                                                     <User className="w-4 h-4" />
+                                                                </div>
+                                                                <span className="whitespace-nowrap">
+                                                                    {user.full_name}
+                                                                    {isSelf && <span className="ml-1.5 whitespace-nowrap text-[10px] bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded-full font-bold">{intl.formatMessage({ id: '自分' })}</span>}
+                                                                </span>
                                                             </div>
-                                                            <span>
-                                                                {user.full_name}
-                                                                {isSelf && <span className="ml-1.5 text-[10px] bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded-full font-bold">{intl.formatMessage({ id: '自分' })}</span>}
-                                                            </span>
                                                         </td>
                                                         <td className="px-6 py-4 font-medium text-gray-500 dark:text-gray-400">
-                                                            <span className="flex items-center gap-1.5">
-                                                                <Mail className="w-3.5 h-3.5" />
+                                                            <span className="flex items-center gap-1.5 whitespace-nowrap">
+                                                                <Mail className="w-3.5 h-3.5 shrink-0" />
                                                                 {user.email}
                                                             </span>
                                                         </td>
@@ -246,8 +284,8 @@ export default function SettingsPage({ info }) {
                                                             />
                                                         </td>
                                                         <td className="px-6 py-4 text-gray-500 dark:text-gray-400">
-                                                            <span className="flex items-center gap-1.5">
-                                                                <Calendar className="w-3.5 h-3.5" />
+                                                            <span className="flex items-center gap-1.5 whitespace-nowrap">
+                                                                <Calendar className="w-3.5 h-3.5 shrink-0" />
                                                                 {formattedDate}
                                                             </span>
                                                         </td>

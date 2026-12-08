@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useIntl } from 'react-intl'
@@ -73,10 +73,20 @@ export default function MenuTabs() {
             if (link.id === 5) return { ...link, url: reportsUrl }
             return link
         })
+    const scrollRef = useRef(null)
+
+    // Mobilda tablar gorizontal scroll bo'ladi: aktiv tab ekrandan tashqarida qolmasin.
+    useEffect(() => {
+        const container = scrollRef.current
+        const active = container?.querySelector('[aria-current="page"]')
+        if (!container || !active) return
+        const left = active.offsetLeft - (container.clientWidth - active.offsetWidth) / 2
+        container.scrollTo({ left: Math.max(0, left) })
+    }, [router.pathname])
 
     return (
         <div className="container">
-            <div className="flex items-center py-3 sm:py-5 overflow-x-auto no-scrollbar">
+            <div ref={scrollRef} className="relative flex items-center py-3 sm:py-5 overflow-x-auto no-scrollbar">
                 {visibleLinks.map((link) => {
                     // URL mosligini aniqlash (Exact match yoki sub-path bo'yicha)
                     const isActive = link.url === "/dashboard"
@@ -87,6 +97,7 @@ export default function MenuTabs() {
                         <Link
                             key={link.id}
                             href={link.url}
+                            aria-current={isActive ? 'page' : undefined}
                             className={`
                 flex items-center gap-2 
                 px-3 sm:px-5 py-2 

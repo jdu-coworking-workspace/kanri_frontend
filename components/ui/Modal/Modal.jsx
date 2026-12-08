@@ -48,24 +48,24 @@ const Modal = ({
     >
       <div
         ref={modalRef}
-        className={`bg-kanri-surface w-full rounded-2xl shadow-xl flex flex-col max-h-[90vh] ${
+        className={`bg-kanri-surface dark:bg-gray-900 w-full rounded-2xl shadow-xl flex flex-col max-h-[90vh] ${
           sizes[size] || sizes.md
         } ${className}`}
         style={{ animation: "fade-in 0.2s ease-out" }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-kanri-border">
-          <h2 className="text-xl font-bold text-brand-primary">{title}</h2>
+        <div className="flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5 border-b border-kanri-border dark:border-gray-700">
+          <h2 className="min-w-0 break-words text-lg sm:text-xl font-bold text-brand-primary dark:text-white">{title}</h2>
           <button
             onClick={onClose}
-            className="p-2 text-brand-secondary hover:bg-kanri-bg hover:text-brand-primary rounded-full transition-colors"
+            className="shrink-0 p-2 text-brand-secondary dark:text-gray-400 hover:bg-kanri-bg dark:hover:bg-gray-800 hover:text-brand-primary dark:hover:text-white rounded-full transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto">{children}</div>
+        <div className="p-4 sm:p-6 overflow-y-auto">{children}</div>
       </div>
     </div>
   );

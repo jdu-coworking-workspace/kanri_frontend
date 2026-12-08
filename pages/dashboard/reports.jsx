@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useIntl } from 'react-intl';
@@ -18,6 +18,8 @@ import { apiErrorMessage, formatHours, dateLocale, monthName, reportTypeLabel } 
 //     );
 // }
 
+const EMPTY_NEW_REPORT = { project_id: '', report_type: 'hourly' };
+
 function noteClass(status) {
     if (status === 'rejected') return 'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-100';
     if (status === 'approved') return 'bg-black text-white dark:bg-white dark:text-black';
@@ -32,35 +34,52 @@ export default function StudentReportsPage() {
     const items = summary?.items || [];
     const [adding, setAdding] = useState(false);
     const [showCreateForm, setShowCreateForm] = useState(false);
-    const [newReport, setNewReport] = useState({
-        title: '',
-        report_type: 'hourly',
-    });
-    const availableTypes = summary?.available_report_types || ['hourly', 'output'];
+    const [newReport, setNewReport] = useState(EMPTY_NEW_REPORT);
+    // Backend: student aktiv a'zo bo'lgan loyihalar. has_report=true — shu oyda report bor.
+    const availableProjects = summary?.available_projects || [];
+    const existingProjects = availableProjects.filter((project) => project.has_report);
+    const hasProjects = availableProjects.length > 0;
+    const canAdd = Boolean(summary?.can_add_current) && hasProjects;
+    const selectedProject = availableProjects.find(
+        (project) => project.id === newReport.project_id && !project.has_report,
+    );
     const currentLabel = summary
         ? monthName(summary.current_year, summary.current_month, intl.locale, true)
         : '';
+    const projectOptions = availableProjects.map((project) => ({
+        value: project.id,
+        label: project.name,
+        disabled: project.has_report,
+        hint: project.has_report ? intl.formatMessage({ id: 'reportExistingShort' }) : undefined,
+    }));
 
-    useEffect(() => {
-        if (availableTypes.length > 0 && !availableTypes.includes(newReport.report_type)) {
-            setNewReport((current) => ({ ...current, report_type: availableTypes[0] }));
-        }
-    }, [availableTypes, newReport.report_type]);
+    let addButtonLabel = intl.formatMessage({ id: 'reportAddReport' }, { month: currentLabel });
+    if (!hasProjects) addButtonLabel = intl.formatMessage({ id: 'reportNoActiveProjects' });
+    else if (!canAdd) addButtonLabel = intl.formatMessage({ id: 'reportAllProjectsDone' });
 
-    const addMonth = async (event) => {
+    const closeCreateForm = () => {
+        setShowCreateForm(false);
+        setNewReport(EMPTY_NEW_REPORT);
+    };
+
+    const addReport = async (event) => {
         event.preventDefault();
+        if (!selectedProject) return;
         setAdding(true);
         try {
+            // title/year/month yuborilmaydi: server loyiha nomi va joriy oyni o'zi oladi.
             const response = await authAxios.post('reports/me', {
-                title: newReport.title,
+                project_id: selectedProject.id,
                 report_type: newReport.report_type,
             });
             await mutate();
             const reportId = response.data?.data?.id;
+            closeCreateForm();
             if (reportId) router.push(`/dashboard/reports/${reportId}`);
-            setShowCreateForm(false);
         } catch (addError) {
             toast.error(apiErrorMessage(addError, intl));
+            // 403/409: loyihalar ro'yxati eskirgan bo'lishi mumkin — yangilaymiz.
+            mutate();
         } finally {
             setAdding(false);
         }
@@ -98,24 +117,22 @@ export default function StudentReportsPage() {
                         <button
                             type="button"
                             onClick={() => setShowCreateForm(true)}
-                            disabled={!summary.can_add_current || adding}
-                            className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-black px-4 py-2.5 text-sm font-bold text-white dark:bg-white dark:text-black disabled:cursor-not-allowed disabled:opacity-40"
+                            disabled={!canAdd || adding}
+                            className="mt-5 inline-flex max-w-full items-center gap-2 rounded-2xl bg-black px-4 py-2.5 text-left text-sm font-bold text-white dark:bg-white dark:text-black disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                            <Plus className="w-4 h-4" />
-                            {summary.can_add_current
-                                ? intl.formatMessage({ id: 'reportAddMonth' }, { month: currentLabel })
-                                : intl.formatMessage({ id: 'reportAlreadyAdded' })}
+                            <Plus className="w-4 h-4 shrink-0" />
+                            {addButtonLabel}
                         </button>
                     )}
                 </section>
 
-                {showCreateForm && (
+                {showCreateForm && canAdd && (
                     <form
-                        onSubmit={addMonth}
+                        onSubmit={addReport}
                         className="rounded-[24px] border border-neutral-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 sm:p-6 shadow-soft-sm"
                     >
                         <div className="flex items-start justify-between gap-4">
-                            <div>
+                            <div className="min-w-0">
                                 <h2 className="text-lg font-bold text-black dark:text-white">
                                     {intl.formatMessage({ id: 'reportCreateTitle' })}
                                 </h2>
@@ -123,18 +140,21 @@ export default function StudentReportsPage() {
                                     {intl.formatMessage({ id: 'reportCreateHint' })}
                                 </p>
                             </div>
-                            <button type="button" onClick={() => setShowCreateForm(false)} className="text-sm text-kanri-third">
+                            <button type="button" onClick={closeCreateForm} className="shrink-0 text-sm text-kanri-third">
                                 {intl.formatMessage({ id: 'reportCancel' })}
                             </button>
                         </div>
                         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <BaseInput
-                                label={intl.formatMessage({ id: 'reportName' })}
-                                required
-                                maxLength={255}
-                                value={newReport.title}
-                                onChange={(event) => setNewReport((current) => ({ ...current, title: event.target.value }))}
-                                placeholder="Lighthouse project"
+                            <BaseSelect
+                                label="filterProject"
+                                name="project_id"
+                                value={newReport.project_id}
+                                options={projectOptions}
+                                placeholder="reportSelectProject"
+                                onChange={(event) => setNewReport((current) => ({
+                                    ...current,
+                                    project_id: event.target.value,
+                                }))}
                                 variant="modal"
                             />
                             <BaseSelect
@@ -144,7 +164,7 @@ export default function StudentReportsPage() {
                                 options={[
                                     { value: 'hourly', label: intl.formatMessage({ id: 'reportTypeHourly' }) },
                                     { value: 'output', label: intl.formatMessage({ id: 'reportTypeOutput' }) },
-                                ].filter((option) => availableTypes.includes(option.value))}
+                                ]}
                                 onChange={(event) => setNewReport((current) => ({
                                     ...current,
                                     report_type: event.target.value,
@@ -152,10 +172,49 @@ export default function StudentReportsPage() {
                                 variant="modal"
                             />
                         </div>
+                        {selectedProject && (
+                            <div className="mt-4">
+                                <BaseInput
+                                    label={intl.formatMessage({ id: 'reportName' })}
+                                    value={selectedProject.name}
+                                    readOnly
+                                    disabled
+                                    variant="modal"
+                                />
+                                <p className="mt-1.5 text-xs text-kanri-third dark:text-gray-400">
+                                    {intl.formatMessage({ id: 'reportNameAuto' })}
+                                </p>
+                            </div>
+                        )}
+                        {existingProjects.length > 0 && (
+                            <div className="mt-4 rounded-2xl bg-neutral-50 dark:bg-gray-900/40 px-4 py-3">
+                                <p className="text-xs font-semibold text-kanri-third dark:text-gray-400">
+                                    {intl.formatMessage({ id: 'reportExistingTitle' })}
+                                </p>
+                                <ul className="mt-2 flex flex-wrap gap-2">
+                                    {existingProjects.map((project) => (
+                                        <li key={project.id} className="max-w-full">
+                                            {project.report_id ? (
+                                                <Link
+                                                    href={`/dashboard/reports/${project.report_id}`}
+                                                    className="inline-flex max-w-full items-center rounded-full border border-neutral-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1 text-xs font-semibold text-black dark:text-white hover:bg-neutral-100 dark:hover:bg-gray-700"
+                                                >
+                                                    <span className="truncate">{project.name}</span>
+                                                </Link>
+                                            ) : (
+                                                <span className="inline-flex max-w-full rounded-full border border-neutral-200 dark:border-gray-600 px-3 py-1 text-xs">
+                                                    <span className="truncate">{project.name}</span>
+                                                </span>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
                         <button
                             type="submit"
-                            disabled={adding}
-                            className="mt-5 rounded-xl bg-black px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50 dark:bg-white dark:text-black"
+                            disabled={adding || !selectedProject}
+                            className="mt-5 w-full xs:w-auto rounded-xl bg-black px-4 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-black"
                         >
                             {adding
                                 ? intl.formatMessage({ id: 'reportCreating' })

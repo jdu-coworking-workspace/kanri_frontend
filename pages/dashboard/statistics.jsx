@@ -59,13 +59,14 @@ export default function MasterStatisticsPage() {
     };
 
     return (
-        <div className="min-h-screen bg-[#f5f5f5] dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+        <div className="text-gray-900 dark:text-gray-100">
             <Seo title={`${intl.formatMessage({ id: 'statsHeaderMainTitle' })} — Kanri Management`} />
             <MenuTabs />
 
-            <main className="container py-6 sm:py-8 space-y-6">
+            {/* Layout allaqachon <main> beradi: ichma-ich <main> bo'lmasligi uchun div. */}
+            <div className="container mx-auto px-4 py-6 sm:py-8 space-y-6">
                 {isLoading && !data && (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         {[1, 2, 3].map((i) => (
                             <div
                                 key={i}
@@ -84,7 +85,7 @@ export default function MasterStatisticsPage() {
                 {data && (
                     <>
                         {/* KPI cards */}
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700/60 shadow-sm flex flex-col justify-between">
                                 <div className="flex items-center justify-between">
                                     <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
@@ -127,7 +128,7 @@ export default function MasterStatisticsPage() {
                             </div>
 
                             <div
-                                className={`rounded-2xl p-5 border shadow-sm flex flex-col justify-between ${
+                                className={`sm:col-span-2 lg:col-span-1 rounded-2xl p-5 border shadow-sm flex flex-col justify-between ${
                                     kpi?.unassigned_students_count > 0
                                         ? 'bg-rose-500/5 border-rose-500/30 dark:bg-rose-500/10 dark:border-rose-500/40'
                                         : 'bg-white dark:bg-gray-800 border-gray-100 dark:border-gray-700/60'
@@ -322,7 +323,7 @@ export default function MasterStatisticsPage() {
                         </div>
                     </>
                 )}
-            </main>
+            </div>
         </div>
     );
 }

@@ -174,6 +174,7 @@ export default function StudentReportListPage() {
                                 type="button"
                                 onClick={downloadAll}
                                 disabled={downloadingAll || downloadableTotal === 0}
+                                aria-label={intl.formatMessage({ id: 'reportDownloadAll' })}
                                 title={
                                     downloadableTotal === 0
                                         ? intl.formatMessage({ id: 'reportNothingToDownload' })
@@ -188,7 +189,7 @@ export default function StudentReportListPage() {
                                 ) : (
                                     <Download className="w-4 h-4" />
                                 )}
-                                {intl.formatMessage({ id: 'reportDownloadAll' })}
+                                <span className="hidden xs:inline">{intl.formatMessage({ id: 'reportDownloadAll' })}</span>
                                 {downloadableTotal > 0 && (
                                     <span className="opacity-70">({downloadableTotal})</span>
                                 )}
@@ -229,12 +230,13 @@ export default function StudentReportListPage() {
                     >
                         <div className="overflow-x-auto">
                             <table className="min-w-[820px] w-full text-sm">
-                                <thead className="bg-gray-50 dark:bg-gray-900/40 text-left text-kanri-third dark:text-gray-400">
+                                <thead className="bg-gray-50 dark:bg-gray-900/40 text-left text-kanri-third dark:text-gray-400 whitespace-nowrap">
                                     <tr>
-                                        <th className="px-4 py-3 font-medium">{intl.formatMessage({ id: 'reportStudent' })}</th>
+                                        <th className="sticky left-0 z-10 bg-gray-50 dark:bg-gray-900 px-4 py-3 font-medium">{intl.formatMessage({ id: 'reportStudent' })}</th>
                                         <th className="px-3 py-3 font-medium">{intl.formatMessage({ id: 'reportCode' })}</th>
-                                        <th className="px-3 py-3 font-medium">{intl.formatMessage({ id: 'reportName' })}</th>
-                                        <th className="px-3 py-3 font-medium">{intl.formatMessage({ id: 'reportType' })}</th>
+                                        {/* Ko'rinish: プロジェクト / 報告タイプ. Qiymatlar o'zgarmaydi: title va report_type. */}
+                                        <th className="px-3 py-3 font-medium">{intl.formatMessage({ id: 'filterProject' })}</th>
+                                        <th className="px-3 py-3 font-medium">{intl.formatMessage({ id: 'filterReportType' })}</th>
                                         <th className="px-3 py-3 font-medium">{intl.formatMessage({ id: '状態' })}</th>
                                         <th className="px-3 py-3 font-medium">{intl.formatMessage({ id: 'reportHours' })}</th>
                                         <th className="px-3 py-3 font-medium">{intl.formatMessage({ id: 'filterCompletion' })}</th>
@@ -267,11 +269,11 @@ export default function StudentReportListPage() {
                                         const canOpen = item.can_open ?? item.status !== 'draft';
                                         return (
                                             <tr key={item.report_id || item.student_id} className="border-t border-[#E4E9EE] dark:border-gray-700/60">
-                                                <td className="px-4 py-3 font-medium text-[#122B31] dark:text-white">{item.student_name}</td>
-                                                <td className="px-3 py-3 text-kanri-third dark:text-gray-300">{item.student_code}</td>
-                                                <td className="px-3 py-3 text-[#122B31] dark:text-white">{item.title || '—'}</td>
+                                                <td className="sticky left-0 z-10 bg-white dark:bg-gray-800 px-4 py-3 font-medium text-[#122B31] dark:text-white">{item.student_name}</td>
+                                                <td className="px-3 py-3 whitespace-nowrap text-kanri-third dark:text-gray-300">{item.student_code}</td>
+                                                <td className="px-3 py-3 min-w-[10rem] text-[#122B31] dark:text-white">{item.title || '—'}</td>
                                                 <td className="px-3 py-3 text-xs text-kanri-third dark:text-gray-300">{reportTypeLabel(item.report_type, intl)}</td>
-                                                <td className="px-3 py-3"><StatusBadge status={item.status} /></td>
+                                                <td className="px-3 py-3 whitespace-nowrap"><StatusBadge status={item.status} /></td>
                                                 <td className="px-3 py-3 text-[#122B31] dark:text-white">{formatHours(item.total_minutes)}</td>
                                                 <td className="px-3 py-3">
                                                     {item.report_id ? (
@@ -291,7 +293,7 @@ export default function StudentReportListPage() {
                                                         <span className="text-kanri-third dark:text-gray-500">—</span>
                                                     )}
                                                 </td>
-                                                <td className="px-4 py-3 text-right">
+                                                <td className="px-4 py-3 text-right whitespace-nowrap">
                                                     {item.report_id ? (
                                                         <div className="inline-flex items-center gap-3">
                                                             {/* can_open=false (draft): detail va Excel 403 REPORT_DRAFT_HIDDEN qaytaradi, ikkala tugma yashirin. */}
@@ -350,14 +352,14 @@ export default function StudentReportListPage() {
                         </div>
                         {totalRows > 0 && (
                             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-[#E4E9EE] dark:border-gray-700/60">
-                                <p className="text-xs text-kanri-third dark:text-gray-400">
+                                <p className="text-center sm:text-left text-xs text-kanri-third dark:text-gray-400">
                                     {intl.formatMessage(
                                         { id: 'reportPaginationSummary' },
                                         { total: totalRows, students: totalStudents, page, totalPages },
                                     )}
                                 </p>
                                 {totalPages > 1 && (
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex flex-wrap items-center justify-center gap-2">
                                         <button
                                             type="button"
                                             onClick={() => goToPage(page - 1)}
@@ -365,7 +367,7 @@ export default function StudentReportListPage() {
                                             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#E4E9EE] dark:border-gray-600 bg-white dark:bg-gray-800 text-[#122B31] dark:text-white disabled:opacity-40"
                                         >
                                             <ChevronLeft className="w-3.5 h-3.5" />
-                                            {intl.formatMessage({ id: 'paginationPrev' })}
+                                            <span className="hidden xs:inline">{intl.formatMessage({ id: 'paginationPrev' })}</span>
                                         </button>
                                         <div className="flex items-center gap-1">
                                             {pageRange.map((pageNumber, index) =>
@@ -393,7 +395,7 @@ export default function StudentReportListPage() {
                                             disabled={page >= totalPages}
                                             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border border-[#E4E9EE] dark:border-gray-600 bg-white dark:bg-gray-800 text-[#122B31] dark:text-white disabled:opacity-40"
                                         >
-                                            {intl.formatMessage({ id: 'paginationNext' })}
+                                            <span className="hidden xs:inline">{intl.formatMessage({ id: 'paginationNext' })}</span>
                                             <ChevronRight className="w-3.5 h-3.5" />
                                         </button>
                                     </div>

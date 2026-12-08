@@ -37,8 +37,8 @@ const BaseSelect = forwardRef(
       return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-    const handleSelect = (optionValue) => {
-      if (disabled) return;
+    const handleSelect = (optionValue, optionDisabled = false) => {
+      if (disabled || optionDisabled) return;
       if (onChange) {
         onChange({ target: { name, value: optionValue } });
       }
@@ -73,12 +73,12 @@ const BaseSelect = forwardRef(
               } ${disabled ? "opacity-60 cursor-not-allowed" : ""} ${error ? "border-status-recording ring-1 ring-status-recording" : ""
               } ${className}`}
           >
-            <span className={!selectedOption ? "text-[#8897AD] dark:text-gray-400" : "text-[#122B31] dark:text-white"}>
+            <span className={`min-w-0 truncate ${!selectedOption ? "text-[#8897AD] dark:text-gray-400" : "text-[#122B31] dark:text-white"}`}>
               {selectedOption ? selectedOption.label : intl.formatMessage({ id: placeholder })}
             </span>
 
             <ChevronDown
-              className={`w-4 h-4 text-[#8897AD] dark:text-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180" : "rotate-0"
+              className={`w-4 h-4 shrink-0 text-[#8897AD] dark:text-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180" : "rotate-0"
                 }`}
             />
           </div>
@@ -87,16 +87,24 @@ const BaseSelect = forwardRef(
             <ul className="absolute z-50 w-full mt-1 max-h-80 overflow-auto no-scrollbar bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg py-1 text-sm transition-all">
               {options.map((opt) => {
                 const isSelected = opt.value === value;
+                // Ixtiyoriy: opt.disabled (tanlab bo'lmaydi), opt.hint (o'ngda kichik izoh).
+                const isOptionDisabled = Boolean(opt.disabled);
                 return (
                   <li
                     key={opt.value}
-                    onClick={() => handleSelect(opt.value)}
-                    className={`px-3.5 py-2.5 cursor-pointer transition-colors ${isSelected
-                      ? "bg-gray-100 dark:bg-gray-700 font-medium text-black dark:text-white"
-                      : "hover:bg-gray-50 dark:hover:bg-gray-700/50 text-gray-700 dark:text-gray-200"
+                    onClick={() => handleSelect(opt.value, isOptionDisabled)}
+                    aria-disabled={isOptionDisabled || undefined}
+                    className={`px-3.5 py-2.5 transition-colors ${opt.hint ? "flex items-center justify-between gap-3" : ""} ${isOptionDisabled
+                      ? "cursor-not-allowed opacity-50 text-gray-500 dark:text-gray-400"
+                      : isSelected
+                        ? "cursor-pointer bg-gray-100 dark:bg-gray-700 font-medium text-black dark:text-white"
+                        : "cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50 text-gray-700 dark:text-gray-200"
                       }`}
                   >
-                    {opt.label}
+                    {opt.hint ? <span className="min-w-0 truncate">{opt.label}</span> : opt.label}
+                    {opt.hint && (
+                      <span className="shrink-0 text-[11px] text-[#8897AD] dark:text-gray-400">{opt.hint}</span>
+                    )}
                   </li>
                 );
               })}

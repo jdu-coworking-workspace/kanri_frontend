@@ -377,6 +377,8 @@ const CODE_MESSAGE = {
     REPORT_LIMIT_REACHED: 'reportLimitReached',
     REPORT_TITLE_EXISTS: 'reportTitleExists',
     REPORT_TYPE_EXISTS: 'reportTypeExists',
+    REPORT_PROJECT_FORBIDDEN: 'reportProjectForbidden',
+    REPORT_PROJECT_EXISTS: 'reportProjectExists',
     REPORT_DAY_TOO_LONG: 'reportDayTooLong',
     REPORT_START_MIDNIGHT: 'reportStartMidnight',
     REPORT_DRAFT_HIDDEN: 'reportDraftHidden',

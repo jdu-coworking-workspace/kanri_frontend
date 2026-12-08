@@ -166,7 +166,7 @@ export default function ReportFilters({
     return (
         <div className="flex flex-col gap-4 p-5 bg-white dark:bg-gray-800 border border-[#E4E9EE] dark:border-gray-700/60 shadow-soft-sm dark:shadow-none rounded-[24px]">
             {/* Asosiy qator: qidiruv + tur + saralash + "Batafsil" */}
-            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-3 items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-3 items-end">
                 <BaseInput
                     label={intl.formatMessage({ id: 'filterSearch' })}
                     value={search}
