@@ -235,7 +235,7 @@ const DateInput = forwardRef(
         />
 
         {isOpen && (
-          <div className={`absolute z-50 p-4 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-[20px] shadow-2xl w-[290px] text-sm text-[#122B31] dark:text-gray-100 animate-in fade-in zoom-in-95 duration-150 select-none ${positionClasses}`}>
+          <div className={`absolute z-50 p-4 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-[20px] shadow-2xl w-[290px] max-w-[calc(100vw-2rem)] text-sm text-[#122B31] dark:text-gray-100 animate-in fade-in zoom-in-95 duration-150 select-none ${positionClasses}`}>
             {/* Header */}
             <div className="flex items-center justify-between mb-3 pb-2 border-b border-gray-100 dark:border-gray-800">
               <button

@@ -50,7 +50,7 @@ export default function AddStaffModal({ isOpen, onClose, onSubmit }) {
     return (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/40 backdrop-blur-sm p-4">
             <div className="flex min-h-full items-center justify-center py-5">
-                <div className="w-full max-w-[550px] bg-white dark:bg-gray-900 rounded-[24px] p-6 sm:p-8 shadow-2xl transition-all">
+                <div className="w-full max-w-[550px] bg-white dark:bg-gray-900 rounded-[24px] p-4 sm:p-8 shadow-2xl transition-all">
                     {/* Header */}
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-xl sm:text-2xl font-bold text-[#122B31] dark:text-white">

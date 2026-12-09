@@ -5,6 +5,7 @@ import fetcher from '@/utils/fetcher';
 import { StudentCard } from '@/components/ui';
 import { useIntl } from 'react-intl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { usePagination } from '@/hooks/usePagination';
 
 const PAGE_SIZE = 30;
 
@@ -35,6 +36,11 @@ export default function StudentLists({ onOpenEdit, readOnly = false }) {
 
     const url = `students?${params.toString()}`;
     const { data, error, isLoading } = useSWR(url, (u) => fetcher(u, {}, {}, true));
+    const meta = data?.meta || {};
+    const totalPages = meta.total_pages ?? 1;
+    const page = meta.page ?? currentPage;
+    // Mobilda barcha sahifa raqamlari sig'maydi: '...' bilan qisqartiriladi.
+    const pageRange = usePagination({ totalPageCount: totalPages, siblingCount: 1, currentPage: page }) || [];
 
     const goToPage = (page) => {
         if (page < 1) return;
@@ -63,10 +69,7 @@ export default function StudentLists({ onOpenEdit, readOnly = false }) {
     }
 
     const students = data?.data || [];
-    const meta = data?.meta || {};
     const total = meta.total ?? students.length;
-    const totalPages = meta.total_pages ?? 1;
-    const page = meta.page ?? currentPage;
 
     return (
         <>
@@ -101,7 +104,7 @@ export default function StudentLists({ onOpenEdit, readOnly = false }) {
                     </p>
 
                     {totalPages > 1 && (
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center justify-center gap-2">
                             <button
                                 type="button"
                                 onClick={() => goToPage(page - 1)}
@@ -109,11 +112,13 @@ export default function StudentLists({ onOpenEdit, readOnly = false }) {
                                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
                             >
                                 <ChevronLeft className="w-3.5 h-3.5" />
-                                {intl.formatMessage({ id: 'paginationPrev' })}
+                                <span className="hidden xs:inline">{intl.formatMessage({ id: 'paginationPrev' })}</span>
                             </button>
 
                             <div className="flex items-center gap-1">
-                                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                                {pageRange.map((p, index) => p === '...' ? (
+                                    <span key={`dots-${index}`} className="px-1 text-xs text-gray-400">…</span>
+                                ) : (
                                     <button
                                         key={p}
                                         type="button"
@@ -135,7 +140,7 @@ export default function StudentLists({ onOpenEdit, readOnly = false }) {
                                 disabled={page >= totalPages}
                                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
                             >
-                                {intl.formatMessage({ id: 'paginationNext' })}
+                                <span className="hidden xs:inline">{intl.formatMessage({ id: 'paginationNext' })}</span>
                                 <ChevronRight className="w-3.5 h-3.5" />
                             </button>
                         </div>

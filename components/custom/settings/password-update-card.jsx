@@ -69,7 +69,7 @@ export default function PasswordUpdateCard() {
                 </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
                 <PasswordInput
                     label={intl.formatMessage({ id: 'currentPassword' })}
                     value={currentPassword}
@@ -97,7 +97,7 @@ export default function PasswordUpdateCard() {
                 <button
                     type="submit"
                     disabled={saving}
-                    className="py-2.5 px-4 bg-[#122B31] hover:bg-[#1B2A32] disabled:opacity-60 text-white font-bold rounded-xl text-xs sm:text-sm transition-colors"
+                    className="w-full xs:w-auto py-2.5 px-4 bg-[#122B31] hover:bg-[#1B2A32] disabled:opacity-60 text-white font-bold rounded-xl text-xs sm:text-sm transition-colors"
                 >
                     {intl.formatMessage({ id: 'savePassword' })}
                 </button>

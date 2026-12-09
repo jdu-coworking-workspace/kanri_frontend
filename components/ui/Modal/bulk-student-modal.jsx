@@ -136,7 +136,7 @@ export default function BulkStudentModal({ isOpen, onClose, onImported }) {
     return (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/40 backdrop-blur-sm p-4">
             <div className="flex min-h-full items-center justify-center py-5">
-                <div className="w-full max-w-[720px] bg-white dark:bg-gray-900 rounded-[24px] p-6 sm:p-8 shadow-2xl">
+                <div className="w-full max-w-[720px] bg-white dark:bg-gray-900 rounded-[24px] p-4 sm:p-8 shadow-2xl">
                     <div className="flex items-start justify-between gap-4 mb-5">
                         <div>
                             <h2 className="text-xl sm:text-2xl font-bold text-[#122B31] dark:text-white">

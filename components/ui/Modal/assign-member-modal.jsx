@@ -55,7 +55,7 @@ export default function AssignMemberModal({ isOpen, onClose, onSubmit, existingM
     return (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/40 backdrop-blur-sm p-4">
             <div className="flex min-h-full items-center justify-center py-5">
-                <div className="w-full max-w-[600px] bg-white dark:bg-gray-900 rounded-[24px] p-6 shadow-2xl transition-all flex flex-col h-[600px]">
+                <div className="w-full max-w-[600px] bg-white dark:bg-gray-900 rounded-[24px] p-4 sm:p-6 shadow-2xl transition-all flex flex-col h-[min(600px,calc(100dvh-2rem))]">
                     {/* Header */}
                     <div className="flex items-center justify-between mb-4 shrink-0">
                         <h2 className="text-xl font-bold text-[#122B31] dark:text-white">
@@ -113,7 +113,7 @@ export default function AssignMemberModal({ isOpen, onClose, onSubmit, existingM
                                                     size="md"
                                                 />
                                                 <div>
-                                                    <p className="text-sm font-semibold truncate max-w-[200px]">
+                                                    <p className="text-sm font-semibold truncate max-w-[45vw] sm:max-w-[200px]">
                                                         {student.full_name}
                                                     </p>
                                                     <p className={`text-[11px] ${isSelected ? "text-gray-300" : "text-gray-400"}`}>

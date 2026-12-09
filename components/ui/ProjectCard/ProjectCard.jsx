@@ -102,7 +102,7 @@ const ProjectCard = ({
       </div>
 
       {/* 2. Top Tags - Clearly visible */}
-      <div className="absolute top-2 left-2 z-20 flex items-center gap-1.5">
+      <div className="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-center gap-1.5">
         {tags.map((tag, idx) => (
           <Tag key={idx} variant={tag.variant}>
             {tag.label}
@@ -218,7 +218,10 @@ const ProjectCard = ({
                   </div>
                   
                   {!readOnly && isStudentMenuOpen && (
-                    <div className="absolute top-[50px] left-1/2 -translate-x-1/2 w-32 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl shadow-xl py-1.5 z-40 animate-in fade-in zoom-in-95 duration-100">
+                    <div className={`absolute top-[50px] w-32 bg-white ${
+                      // 4 kolonkali grid: chekka kolonkalarda menyu karta tashqarisiga chiqmasin.
+                      idx % 4 === 0 ? 'left-0' : idx % 4 === 3 ? 'right-0' : 'left-1/2 -translate-x-1/2'
+                    } dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl shadow-xl py-1.5 z-40 animate-in fade-in zoom-in-95 duration-100`}>
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
