@@ -243,7 +243,7 @@ export default function SettingsPage({ info }) {
                                 <div className="overflow-x-auto w-full">
                                     <table className="w-full min-w-[760px] text-left border-collapse">
                                         <thead>
-                                            <tr className="border-b border-[#E4E9EE] dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/20 text-[#8897AD] dark:text-gray-400 text-xs font-semibold uppercase tracking-wider">
+                                            <tr className="border-b border-[#E4E9EE] dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/20 text-[#8897AD] dark:text-gray-400 text-xs font-semibold uppercase tracking-wider whitespace-nowrap">
                                                 <th className="px-6 py-4">{intl.formatMessage({ id: 'スタッフ氏名' })}</th>
                                                 <th className="px-6 py-4">{intl.formatMessage({ id: 'メールアドレス' })}</th>
                                                 <th className="px-6 py-4">{intl.formatMessage({ id: '権限 (ロール)' })}</th>
@@ -275,7 +275,7 @@ export default function SettingsPage({ info }) {
                                                                 {user.email}
                                                             </span>
                                                         </td>
-                                                        <td className="px-6 py-4">
+                                                        <td className="px-6 py-4 whitespace-nowrap">
                                                             <RoleSelectDropdown
                                                                 value={normalizeRole(user.role)}
                                                                 disabled={isSelf}

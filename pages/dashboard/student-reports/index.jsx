@@ -269,12 +269,12 @@ export default function StudentReportListPage() {
                                         const canOpen = item.can_open ?? item.status !== 'draft';
                                         return (
                                             <tr key={item.report_id || item.student_id} className="border-t border-[#E4E9EE] dark:border-gray-700/60">
-                                                <td className="sticky left-0 z-10 bg-white dark:bg-gray-800 px-4 py-3 font-medium text-[#122B31] dark:text-white">{item.student_name}</td>
+                                                <td className="sticky left-0 z-10 bg-white dark:bg-gray-800 px-4 py-3 min-w-[8.5rem] sm:min-w-[10rem] font-medium text-[#122B31] dark:text-white">{item.student_name}</td>
                                                 <td className="px-3 py-3 whitespace-nowrap text-kanri-third dark:text-gray-300">{item.student_code}</td>
                                                 <td className="px-3 py-3 min-w-[10rem] text-[#122B31] dark:text-white">{item.title || '—'}</td>
-                                                <td className="px-3 py-3 text-xs text-kanri-third dark:text-gray-300">{reportTypeLabel(item.report_type, intl)}</td>
+                                                <td className="px-3 py-3 whitespace-nowrap text-xs text-kanri-third dark:text-gray-300">{reportTypeLabel(item.report_type, intl)}</td>
                                                 <td className="px-3 py-3 whitespace-nowrap"><StatusBadge status={item.status} /></td>
-                                                <td className="px-3 py-3 text-[#122B31] dark:text-white">{formatHours(item.total_minutes)}</td>
+                                                <td className="px-3 py-3 whitespace-nowrap tabular-nums text-[#122B31] dark:text-white">{formatHours(item.total_minutes)}</td>
                                                 <td className="px-3 py-3">
                                                     {item.report_id ? (
                                                         <div
