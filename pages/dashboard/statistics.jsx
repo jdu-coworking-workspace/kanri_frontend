@@ -197,7 +197,7 @@ export default function MasterStatisticsPage() {
                                             <div key={item.rank} className="space-y-1">
                                                 <div className="flex justify-between items-center text-xs font-medium">
                                                     <span
-                                                        className={`px-2 py-0.5 text-[10px] font-bold rounded border ${getSkillBadgeColor(item.rank)}`}
+                                                        className={`whitespace-nowrap px-2 py-0.5 text-[10px] font-bold rounded border ${getSkillBadgeColor(item.rank)}`}
                                                     >
                                                         Rank {item.rank}
                                                     </span>
@@ -233,9 +233,9 @@ export default function MasterStatisticsPage() {
                                 </div>
 
                                 <div className="overflow-x-auto flex-1">
-                                    <table className="w-full text-left text-xs">
+                                    <table className="w-full min-w-[420px] text-left text-xs">
                                         <thead>
-                                            <tr className="border-b border-gray-100 dark:border-gray-700 text-[11px] text-gray-400 uppercase font-semibold">
+                                            <tr className="border-b border-gray-100 dark:border-gray-700 text-[11px] text-gray-400 uppercase font-semibold whitespace-nowrap">
                                                 <th className="py-3 px-3 sm:px-4">#</th>
                                                 <th className="py-3 px-3 sm:px-4">
                                                     {intl.formatMessage({ id: 'statsTableColStudent' })}
@@ -270,7 +270,7 @@ export default function MasterStatisticsPage() {
                                                     key={student.id}
                                                     className="hover:bg-gray-50/80 dark:hover:bg-gray-700/30 transition-colors"
                                                 >
-                                                    <td className="py-3.5 px-3 sm:px-4 font-bold text-gray-500">
+                                                    <td className="py-3.5 px-3 sm:px-4 font-bold text-gray-500 whitespace-nowrap">
                                                         #{idx + 1}
                                                     </td>
                                                     <td className="py-3.5 px-3 sm:px-4">
@@ -286,7 +286,7 @@ export default function MasterStatisticsPage() {
                                                                     student.full_name.charAt(0)
                                                                 )}
                                                             </div>
-                                                            <div className="min-w-0">
+                                                            <div className="min-w-0 max-w-[11rem] sm:max-w-none">
                                                                 <div className="font-semibold text-xs text-gray-900 dark:text-white truncate">
                                                                     {student.full_name}
                                                                 </div>
@@ -296,21 +296,21 @@ export default function MasterStatisticsPage() {
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td className="py-3.5 px-3 sm:px-4 font-mono text-xs text-gray-500 dark:text-gray-400 hidden md:table-cell">
+                                                    <td className="py-3.5 px-3 sm:px-4 font-mono text-xs text-gray-500 dark:text-gray-400 hidden md:table-cell whitespace-nowrap">
                                                         {student.student_code}
                                                     </td>
                                                     <td className="py-3.5 px-3 sm:px-4">
                                                         <span
-                                                            className={`px-2 py-0.5 text-[10px] font-bold rounded-md border ${getSkillBadgeColor(student.skill_rank)}`}
+                                                            className={`inline-block whitespace-nowrap px-2 py-0.5 text-[10px] font-bold rounded-md border ${getSkillBadgeColor(student.skill_rank)}`}
                                                         >
                                                             Rank {student.skill_rank || 'N/A'}
                                                         </span>
                                                     </td>
-                                                    <td className="py-3.5 px-3 sm:px-4 text-xs font-medium text-gray-600 dark:text-gray-300 hidden xl:table-cell">
+                                                    <td className="py-3.5 px-3 sm:px-4 text-xs font-medium text-gray-600 dark:text-gray-300 hidden xl:table-cell whitespace-nowrap">
                                                         {formatSemesterLabel(student.semester)}
                                                     </td>
                                                     <td className="py-3.5 px-3 sm:px-4 text-center">
-                                                        <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">
+                                                        <span className="inline-block whitespace-nowrap px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">
                                                             {student.active_projects_count}
                                                         </span>
                                                     </td>
