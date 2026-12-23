@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useIntl } from 'react-intl'
 import { useSelector } from 'react-redux'
-import { isStudentRole, reportsPathForRole, settingsPathForRole } from '@/utils/roles'
+import { isAdminRole, isStudentRole, reportsPathForRole, settingsPathForRole } from '@/utils/roles'
 
 const links = [
     {
@@ -48,6 +48,17 @@ const links = [
         url: "/dashboard/student-reports"
     },
     {
+        id: 6,
+        name: "emailService",
+        icon: (
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2.667 2.667h10.666c.734 0 1.334.6 1.334 1.333v8c0 .733-.6 1.333-1.334 1.333H2.667c-.734 0-1.334-.6-1.334-1.333V4c0-.733.6-1.333 1.334-1.333Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="m14.667 4-6.194 4.043a1.07 1.07 0 0 1-.946 0L1.333 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+        ),
+        url: "/dashboard/email-service"
+    },
+    {
         id: 4,
         name: "設定",
         icon: (
@@ -68,6 +79,8 @@ export default function MenuTabs() {
     const reportsUrl = reportsPathForRole(currentUser?.role)
     const visibleLinks = links
         .filter((link) => !isStudentRole(currentUser?.role) || link.id === 1 || link.id === 4 || link.id === 5)
+        // Email service backendda faqat admin uchun (require_admin).
+        .filter((link) => link.id !== 6 || isAdminRole(currentUser?.role))
         .map((link) => {
             if (link.id === 4) return { ...link, url: settingsUrl }
             if (link.id === 5) return { ...link, url: reportsUrl }

@@ -37,6 +37,7 @@ export function blockedRedirect(role, pathname) {
     if (pathname === "/dashboard/reports" || pathname.startsWith("/dashboard/reports/")) {
       return "/dashboard/student-reports";
     }
+    if (pathname === "/dashboard/email-service") return "/dashboard";
     if (pathname === "/dashboard/settings" || pathname === "/dashboard/student-settings") {
       return "/dashboard/staff-settings";
     }
