@@ -426,6 +426,7 @@
     "emailConfirmMessage": "\"{subject}\" mavzusidagi xat {count} ta studentga yuboriladi ({period}). Buni bekor qilib bo'lmaydi.",
     "emailSentPartial": "{total} tadan {sent} tasi yuborildi, {failed} tasida xato. Quyidagi tarixni ko'ring.",
     "emailSentOk": "Xat {count} ta studentga yuborildi",
+    "emailQueued": "{total} ta xat fonda yuborilmoqda. Natijalarni quyidagi tarixdan ko'ring.",
     "emailSendTimeout": "Server javobi juda uzoq kechdi. Ba'zi xatlar yuborilgan bo'lishi mumkin: qayta yuborishdan oldin quyidagi tarixni tekshiring.",
     "emailSubjectRequired": "Mavzuni kiriting",
     "emailSubjectTooLong": "Mavzu 200 belgidan oshmasligi kerak",

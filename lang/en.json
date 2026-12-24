@@ -426,6 +426,7 @@
     "emailConfirmMessage": "\"{subject}\" will be sent to {count} students ({period}). This cannot be undone.",
     "emailSentPartial": "Sent {sent} of {total}, {failed} failed. See the history below.",
     "emailSentOk": "Email sent to {count} students",
+    "emailQueued": "Sending {total} emails in background. Check the history below for results.",
     "emailSendTimeout": "The server is taking too long. Some emails may still be sent: check the history below before sending again.",
     "emailSubjectRequired": "Enter a subject",
     "emailSubjectTooLong": "The subject must be 200 characters or fewer",

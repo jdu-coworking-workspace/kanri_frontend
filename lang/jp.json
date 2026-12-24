@@ -428,6 +428,7 @@
     "emailConfirmMessage": "「{subject}」を {count} 名の学生に送信します（{period}）。取り消しはできません。",
     "emailSentPartial": "{total} 件中 {sent} 件を送信、{failed} 件が失敗しました。下の履歴を確認してください。",
     "emailSentOk": "{count} 名の学生にメールを送信しました",
+    "emailQueued": "{total} 件のメールをバックグラウンドで送信中です。結果は下の履歴で確認してください。",
     "emailSendTimeout": "サーバーの応答に時間がかかっています。一部は送信済みの可能性があります。再送信の前に下の履歴を確認してください。",
     "emailSubjectRequired": "件名を入力してください",
     "emailSubjectTooLong": "件名は200文字以内で入力してください",

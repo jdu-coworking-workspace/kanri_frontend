@@ -224,6 +224,17 @@ export function AutoSendInfo() {
 export function SendResult({ result }) {
     const intl = useIntl();
     if (!result) return null;
+    if (result.queued) {
+        return (
+            <div
+                role="status"
+                className="rounded-2xl border px-4 py-3 text-sm flex items-start gap-2 border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200"
+            >
+                <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>{intl.formatMessage({ id: 'emailQueued' }, { total: result.total })}</span>
+            </div>
+        );
+    }
     const hasFailures = result.failed > 0;
     return (
         <div

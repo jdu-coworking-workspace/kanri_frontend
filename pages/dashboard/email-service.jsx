@@ -128,7 +128,12 @@ export default function EmailServicePage() {
             const sendResult = await sendEmailBlast({ year, month, statuses, subject, message });
             setResult(sendResult);
             setConfirmOpen(false);
-            if (sendResult.failed > 0) {
+            if (sendResult.queued) {
+                toast.success(intl.formatMessage({ id: 'emailQueued' }, { total: sendResult.total }));
+                setSubject('');
+                setMessage('');
+                setTouched(false);
+            } else if (sendResult.failed > 0) {
                 toast.warning(intl.formatMessage({ id: 'emailSentPartial' }, sendResult));
             } else {
                 toast.success(intl.formatMessage({ id: 'emailSentOk' }, { count: sendResult.sent }));
