@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { AlertTriangle, CheckCircle2, Clock, Info, Search, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, Info, Loader2, Search, XCircle } from 'lucide-react';
 import { BaseInput } from '@/components/ui';
 import { StatusBadge } from '@/components/custom/reports/report-ui';
 import { statusFilterLabel } from '@/components/custom/reports/report-filters';
@@ -90,17 +90,6 @@ export function RecipientsCard({ statuses, items, total, loading, validating, er
     const intl = useIntl();
     const [search, setSearch] = useState('');
 
-    const duplicates = useMemo(() => {
-        const seen = new Set();
-        let count = 0;
-        items.forEach((item) => {
-            const key = String(item.email).toLowerCase();
-            if (seen.has(key)) count += 1;
-            else seen.add(key);
-        });
-        return count;
-    }, [items]);
-
     const visible = useMemo(() => {
         const term = search.trim().toLowerCase();
         if (!term) return items;
@@ -170,12 +159,6 @@ export function RecipientsCard({ statuses, items, total, loading, validating, er
                     <Info className="w-4 h-4 shrink-0" />
                     {intl.formatMessage({ id: 'emailRecipientsNote' })}
                 </p>
-                {duplicates > 0 && (
-                    <p className="inline-flex items-start gap-2 text-xs text-amber-700 dark:text-amber-300">
-                        <AlertTriangle className="w-4 h-4 shrink-0" />
-                        {intl.formatMessage({ id: 'emailDuplicates' }, { count: duplicates })}
-                    </p>
-                )}
                 {items.length > 8 && (
                     <BaseInput
                         value={search}
@@ -221,37 +204,38 @@ export function AutoSendInfo() {
     );
 }
 
-export function SendResult({ result }) {
+// Yuborish orqa fonda ketadi: navbatga qo'yildi → jarayon → yakun (yoki kutish vaqti tugadi).
+export function SendResult({ queued, progress, expired }) {
     const intl = useIntl();
-    if (!result) return null;
-    if (result.queued) {
-        return (
-            <div
-                role="status"
-                className="rounded-2xl border px-4 py-3 text-sm flex items-start gap-2 border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200"
-            >
-                <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
-                <span>{intl.formatMessage({ id: 'emailQueued' }, { total: result.total })}</span>
-            </div>
+    if (!queued) return null;
+    const finished = progress.finished;
+    const hasFailures = finished && progress.failed > 0;
+    const tone = hasFailures
+        ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200'
+        : finished
+            ? 'border-green-200 bg-green-50 text-green-800 dark:border-green-900/60 dark:bg-green-950/30 dark:text-green-200'
+            : 'border-[#E4E9EE] bg-gray-50 text-[#122B31] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200';
+    let text;
+    if (finished) {
+        text = intl.formatMessage(
+            { id: 'emailSendResult' },
+            { sent: progress.sent, failed: progress.failed, total: queued.total },
         );
+    } else if (expired) {
+        text = intl.formatMessage({ id: 'emailQueuedExpired' });
+    } else {
+        text = intl.formatMessage({ id: 'emailQueuedProgress' }, { total: queued.total, done: progress.done });
     }
-    const hasFailures = result.failed > 0;
     return (
-        <div
-            role="status"
-            className={`rounded-2xl border px-4 py-3 text-sm flex items-start gap-2 ${
-                hasFailures
-                    ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200'
-                    : 'border-green-200 bg-green-50 text-green-800 dark:border-green-900/60 dark:bg-green-950/30 dark:text-green-200'
-            }`}
-        >
-            {hasFailures ? <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" /> : <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />}
-            <span>
-                {intl.formatMessage(
-                    { id: 'emailSendResult' },
-                    { sent: result.sent, failed: result.failed, total: result.total },
-                )}
-            </span>
+        <div role="status" className={`rounded-2xl border px-4 py-3 text-sm flex items-start gap-2 ${tone}`}>
+            {finished ? (
+                hasFailures ? <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" /> : <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
+            ) : expired ? (
+                <Info className="w-4 h-4 mt-0.5 shrink-0" />
+            ) : (
+                <Loader2 className="w-4 h-4 mt-0.5 shrink-0 animate-spin" />
+            )}
+            <span>{text}</span>
         </div>
     );
 }

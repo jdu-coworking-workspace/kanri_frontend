@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useIntl } from 'react-intl';
 import { useSelector } from 'react-redux';
@@ -19,8 +19,11 @@ import { BaseInput, ConfirmModal } from '@/components/ui';
 import Seo from '@/components/Seo/Seo';
 import fetcher from '@/utils/fetcher';
 import {
+    LOGS_POLL_MAX_MS,
+    LOGS_POLL_MS,
     MAX_MESSAGE_LENGTH,
     MAX_SUBJECT_LENGTH,
+    blastProgress,
     emailErrorMessage,
     readStatuses,
     reminderTemplate,
@@ -55,7 +58,10 @@ export default function EmailServicePage() {
     const [touched, setTouched] = useState(false);
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [sending, setSending] = useState(false);
-    const [result, setResult] = useState(null);
+    // Yuborish orqa fonda ketadi: { total, baseline, startedAt } — baseline: yuborishdan oldingi log soni.
+    const [queued, setQueued] = useState(null);
+    const [expired, setExpired] = useState(false);
+    const notifiedRef = useRef(false);
 
     const recipientsKey =
         router.isReady && isAdmin && statuses.length > 0
@@ -83,6 +89,43 @@ export default function EmailServicePage() {
     } = useSWR(logsKey, () => fetcher('email/logs', {}, { year, month }));
     const logs = logsData?.data?.items ?? EMPTY_ITEMS;
 
+    const progress = useMemo(
+        () => (queued ? blastProgress(logs, queued.baseline, queued.total) : { done: 0, failed: 0, sent: 0, finished: false }),
+        [logs, queued],
+    );
+    const running = Boolean(queued) && !progress.finished && !expired;
+
+    // Backend yuborishni tugatgach loglarni yozadi: shu paytgacha tarixni vaqti-vaqti bilan yangilaymiz.
+    useEffect(() => {
+        if (!running) return undefined;
+        const timer = setInterval(() => {
+            if (Date.now() - queued.startedAt > LOGS_POLL_MAX_MS) {
+                setExpired(true);
+                return;
+            }
+            mutateLogs();
+        }, LOGS_POLL_MS);
+        return () => clearInterval(timer);
+    }, [running, queued]);
+
+    // Yakun: bir marta xabar beramiz; xatosiz tugasa forma tozalanadi (xato bo'lsa qayta urinish uchun saqlanadi).
+    useEffect(() => {
+        if (!queued || !progress.finished || notifiedRef.current) return;
+        notifiedRef.current = true;
+        const text = intl.formatMessage(
+            { id: 'emailSendResult' },
+            { sent: progress.sent, failed: progress.failed, total: queued.total },
+        );
+        if (progress.failed > 0) {
+            toast.warning(text);
+        } else {
+            toast.success(text);
+            setSubject('');
+            setMessage('');
+            setTouched(false);
+        }
+    }, [progress.finished]);
+
     const replaceQuery = useCallback(
         (nextPeriod, nextStatuses) => {
             router.replace(
@@ -102,10 +145,11 @@ export default function EmailServicePage() {
         }
     }, [router.isReady, isAdmin, router.query.year, router.query.month, year, month]);
 
-    // Boshqa oy yoki boshqa status to'plami: oldingi yuborish natijasi endi bu tanlovga tegishli emas.
+    // Boshqa oyga o'tilsa, yuborish jarayoni ko'rsatilmaydi (log sanash boshqa oyga tegishli bo'lib qoladi).
     useEffect(() => {
-        setResult(null);
-    }, [year, month, statusKey]);
+        setQueued(null);
+        setExpired(false);
+    }, [year, month]);
 
     const changeMonth = (delta) => replaceQuery(shiftPeriod(year, month, delta), statuses);
     const periodIndex = periods.findIndex((item) => item.year === year && item.month === month);
@@ -114,7 +158,7 @@ export default function EmailServicePage() {
 
     const errors = validateCompose({ subject, message });
     const hasErrors = Object.keys(errors).length > 0;
-    const canSend = isAdmin && statuses.length > 0 && total > 0 && !recipientsLoading && !sending;
+    const canSend = isAdmin && statuses.length > 0 && total > 0 && !recipientsLoading && !sending && !running;
 
     const requestSend = () => {
         setTouched(true);
@@ -125,28 +169,19 @@ export default function EmailServicePage() {
     const confirmSend = async () => {
         setSending(true);
         try {
-            const sendResult = await sendEmailBlast({ year, month, statuses, subject, message });
-            setResult(sendResult);
+            const accepted = await sendEmailBlast({ year, month, statuses, subject, message });
             setConfirmOpen(false);
-            if (sendResult.queued) {
-                toast.success(intl.formatMessage({ id: 'emailQueued' }, { total: sendResult.total }));
-                setSubject('');
-                setMessage('');
-                setTouched(false);
-            } else if (sendResult.failed > 0) {
-                toast.warning(intl.formatMessage({ id: 'emailSentPartial' }, sendResult));
-            } else {
-                toast.success(intl.formatMessage({ id: 'emailSentOk' }, { count: sendResult.sent }));
-                setSubject('');
-                setMessage('');
-                setTouched(false);
+            if (!accepted.queued || !accepted.total) {
+                toast.info(intl.formatMessage({ id: 'emailNothingToSend' }));
+                return;
             }
-            mutateLogs();
+            notifiedRef.current = false;
+            setExpired(false);
+            setQueued({ total: accepted.total, baseline: logs.length, startedAt: Date.now() });
+            toast.success(intl.formatMessage({ id: 'emailQueued' }, { total: accepted.total }));
         } catch (sendError) {
             setConfirmOpen(false);
             toast.error(emailErrorMessage(sendError, intl));
-            // Vaqt tugasa ham backend yuborishni davom ettirgan bo'lishi mumkin: tarixni yangilaymiz.
-            mutateLogs();
         } finally {
             setSending(false);
         }
@@ -278,12 +313,12 @@ export default function EmailServicePage() {
                                     disabled={!canSend}
                                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#122B31] hover:bg-[#1B2A32] disabled:opacity-40 text-white font-bold text-sm"
                                 >
-                                    {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                                    {sending || running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                                     {intl.formatMessage({ id: 'emailSend' })}
                                     {total > 0 && statuses.length > 0 && <span className="opacity-70">({total})</span>}
                                 </button>
                             </div>
-                            <SendResult result={result} />
+                            <SendResult queued={queued} progress={progress} expired={expired} />
                         </div>
 
                         <AutoSendInfo />

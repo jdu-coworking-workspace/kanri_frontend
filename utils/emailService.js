@@ -7,8 +7,11 @@ export const EMAIL_STATUSES = ['draft', 'submitted', 'approved', 'rejected', 'no
 export const UNFINISHED_STATUSES = ['draft', 'rejected', 'not_created'];
 export const MAX_SUBJECT_LENGTH = 200;
 export const MAX_MESSAGE_LENGTH = 5000;
-// Backend SES orqali ketma-ket yuboradi: ko'p student bo'lsa so'rov uzoq davom etadi (authAxios 20s).
-export const SEND_TIMEOUT_MS = 180000;
+// POST /email/send endi xatlarni orqa fonda yuboradi va darhol {total, queued} qaytaradi.
+export const SEND_TIMEOUT_MS = 60000;
+// Orqa fondagi yuborish tugaganini tarixdan (EmailLog) bilib olamiz.
+export const LOGS_POLL_MS = 3000;
+export const LOGS_POLL_MAX_MS = 5 * 60 * 1000;
 export const LOGS_PAGE_SIZE = 50;
 
 // URL: ?year=2026&month=11&status=draft,rejected
@@ -82,5 +85,15 @@ export async function sendEmailBlast({ year, month, statuses, subject, message }
         { year, month, statuses, subject: subject.trim(), message: message.trim() },
         { timeout: SEND_TIMEOUT_MS },
     );
-    return response.data?.data ?? { sent: 0, failed: 0, total: 0 };
+    return response.data?.data ?? { total: 0, queued: false };
+}
+
+// Backend barcha loglarni yuborish tugagach bitta tranzaksiyada yozadi, shuning uchun
+// yuborishdan oldingi log soni (baseline) bilan solishtirib, yangi yozuvlarni sanaymiz.
+// Loglar eng yangisi birinchi bo'lib keladi.
+export function blastProgress(logs, baseline, total) {
+    const delta = Math.max(0, logs.length - baseline);
+    const fresh = logs.slice(0, Math.min(delta, total));
+    const failed = fresh.filter((item) => !item.success).length;
+    return { done: fresh.length, failed, sent: fresh.length - failed, finished: total > 0 && fresh.length >= total };
 }
